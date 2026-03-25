@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Postenlauf Karte</title>
+
+  <link rel="stylesheet" href="style_test.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet-control-geocoder/dist/Control.Geocoder.css"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<!-- Header -->
+<header id="brandTop" class="brand-top">
+ <div class="brand-left" onclick="scrollToHeroTop()">
+    <img src="chen_weiss.png">
+    <h1>THE CHEN</h1>
+</div>
+  <div id="menuButton" class="burger" onclick="toggleMenu()">☰</div>
+</header>
+
+<!-- Menü -->
+<nav id="menu" class="menu">
+  <ul>
+    <li onclick="showContent('postenlauf')">Postenlauf</li>
+    <li onclick="showContent('spielregeln')">Spielregeln</li>
+    <li onclick="showContent('jugendherberge')">Jugendherberge</li>
+  </ul>
+</nav>
+
+<!-- Login -->
+<div id="login">
+  <h2>Team Login</h2>
+  <select id="team">
+    <option>Test</option>
+    <option>Team A</option>
+    <option>Team B</option>
+    <option>Team C</option>
+    <option>Team D</option>
+    <option>Team E</option>
+  </select>
+  <input type="password" id="password" placeholder="Passwort">
+  <button onclick="login()">Login</button>
+  <p id="loginError"></p>
+</div>
+
+<!-- Inhalte -->
+<div id="content">
+
+  <!-- Postenlauf -->
+  <div id="postenlauf" class="section" style="display:none;">
+    <div id="map"></div>
+    <div id="taskBox">
+      <h3 id="taskTitle"></h3>
+      <p id="taskText"></p>
+      <input id="answer" placeholder="Antwort" type="text" autocomplete="off">
+      <button onclick="checkAnswer()">Antwort prüfen</button>
+      <p id="result"></p>
+    </div>
+  </div>
+
+<!-- Spielregeln & Punkte -->
+<div id="spielregeln" class="section" style="display:none; padding:10px; max-width: 100%;">
+
+<h1>🗺️ Spielregeln & Punkte</h1>
+
+<div class="ruleBox">
+<h2>🎯 Ziel</h2>
+<p>
+Sammelt als Gruppe möglichst viele Punkte.<br>
+Die Gruppe mit den meisten Punkten gewinnt!
+</p>
+</div>
+
+<div class="ruleBox">
+<h2>📏 Spielregeln</h2>
+<ul>
+<li>Fair Play steht an erster Stelle 😉</li>
+<li><strong>Teaming ist verboten</strong></li>
+<li>Keine gegenseitige Hilfe zwischen Gruppen</li>
+<li>Kurz Hallo sagen ist okay</li>
+<li>Gruppen dürfen nicht längere Zeit gemeinsam unterwegs sein.</li>
+<li>Beweisfotos ohne alle Gruppenmitglieder zählen nicht.</li>
+</ul>
+</div>
+
+<div class="ruleBox">
+<h2>👥 Gruppen & Start</h2>
+<ul>
+<li>Es gibt 5 Gruppen.</li>
+<li>Jede Gruppe zieht zu Beginn einen Startposten, den sie zuerst besuchen muss.</li>
+<li>Danach dürfen alle weiteren Posten in beliebiger Reihenfolge besucht werden.</li>
+<li>Die Gruppe muss immer zusammenbleiben.</li>
+</ul>
+</div>
+
+<div class="ruleBox">
+<h2>⏰ Spielende</h2>
+<ul>
+<li>Späteste Rückkehr: <strong>16:00 Uhr</strong> am Ziel.</li>
+<li>Für jede Minute Verspätung gibt es <strong>2 Minuspunkte</strong>.</li>
+<li>Falls ihr euch verspätet, Lisa sofort per WhatsApp informieren.</li>
+</ul>
+</div>
+
+<div class="ruleBox">
+<h2>❓ Kontakt & Hilfe</h2>
+<p>
+Alle Beweise, Zahlen & Fotos an Lisa senden.<br><br>
+
+Bei jedem eingesendeten Foto oder Video muss der Posten-Buchstabe  
+(z. B. <strong>„Posten B“</strong>) klar dazugeschrieben werden.<br>
+
+Einsendungen ohne Posten-Buchstaben werden nicht gewertet.
+</p>
+
+<p>
+<strong>Lisa</strong><br>
+📱 077 979 81 65<br>
+</p>
+<strong>Im Notfall</strong><br>
+</p>
+<strong>Rahu</strong><br>
+📱 078 826 57 42<br>
+</p>
+<strong>Leonie</strong><br>
+📱 079 560 81 51<br>
+
+</div>
+
+<div class="ruleBox">
+<h2>⭐ Punkte sammeln</h2>
+
+<h3>📍 Posten besuchen</h3>
+<ul>
+<li>Insgesamt gibt es <strong>15 Posten</strong>.</li>
+<li>Für jeden besuchten Posten gibt es <strong>10 Punkte</strong>.</li>
+<li>Beweis: Gruppenfoto mit allen Gruppenmitgliedern an Lisa senden.</li>
+</ul>
+
+<h3>🧩 Aufgaben an den Posten</h3>
+<ul>
+<li>An jedem Posten gibt es eine Aufgabe, um eine Koordinatenzahl zu erhalten.</li>
+<li>Die komplette Koordinate muss am Schluss an Lisa geschickt werden.</li>
+<li>Ist die Koordinate korrekt → alles gut ✅</li>
+<li>Sind <strong>3 oder mehr Fehler</strong> in der Koordinate → <strong>-5 Punkte</strong></li>
+</ul>
+
+<h3>🏃 Schnelligkeit</h3>
+<p>(nur wenn man mindestens 13 Posten besucht hat!)</p>
+<ul>
+<li>🥇 1. Gruppe: 15 Punkte</li>
+<li>🥈 2. Gruppe: 10 Punkte</li>
+<li>🥉 3. Gruppe: 5 Punkte</li>
+</ul>
+
+<h3>➕ Zusatzpunkte</h3>
+<p>
+Alle Fotos und Videos werden ausschliesslich für die Challenges verwendet  
+und danach gelöscht, falls die abgebildeten Personen dies wünschen.
+</p>
+
+<h3>💃 TikTok-Dance-Challenge</h3>
+<ul>
+<li>10 Punkte pro Dance</li>
+<li>Maximal 3 Tänze pro Gruppe</li>
+</ul>
+
+<h3>📸 Foto-Challenges</h3>
+<ul>
+<li>5 Punkte pro Foto</li>
+<li>Maximal 5 Fotos</li>
+</ul>
+
+<h3>🔄 Tausch-Challenge</h3>
+<ul>
+<li>Die Gruppe mit dem kreativsten / lustigsten Gegenstand</li>
+<li>Entscheidung durch das OK</li>
+<li>→ 20 Punkte</li>
+</ul>
+
+</div>
+
+<div class="ruleBox">
+
+<h2>💃 TikTok Dance Challenge Regeln</h2>
+
+<ul>
+<li>Die Teilnahme an der TikTok-Dance-Challenge ist freiwillig.</li>
+<li>Niemand muss mitmachen oder gefilmt werden.</li>
+<li>Es ist nicht nötig, dass alle Gruppenmitglieder im Video sind.</li>
+<li>Niemand darf gedrängt oder ausgelacht werden.</li>
+<li>Videos werden nur für die Challenge verwendet.</li>
+<li>Veröffentlichung nur mit Zustimmung aller Personen.</li>
+<li>Videos können danach gelöscht werden.</li>
+<li>Respektvoller Umgang ist Pflicht.</li>
+</ul>
+
+</div>
+
+<div class="ruleBox">
+
+<h2>ℹ️ Hinweise zur Durchführung</h2>
+
+<ul>
+<li>Video-Vorlagen findet ihr in der Gruppe <strong>exkursion_2026</strong>.</li>
+<li>Eure Videos könnt ihr an Lisa schicken.</li>
+</ul>
+
+</div>
+
+<div class="ruleBox">
+
+<h2>🔄 Tausch-Challenge Regeln</h2>
+
+<ul>
+<li>Jede Gruppe beginnt mit einer <strong>Büroklammer</strong>.</li>
+<li>Es darf nichts gekauft werden.</li>
+<li>Alles muss durch Tausch entstehen.</li>
+<li>Gewinner ist der kreativste Gegenstand.</li>
+<li>Keine Tricks oder Betrug.</li>
+<li>Keine gefährlichen Gegenstände.</li>
+<li>Gewinner wird vom OK Team entschieden.</li>
+<li>Es können mehrere Gruppen gewinnen.</li>
+</ul>
+
+</div>
+
+</div>
+
+<!-- Jugendherberge -->
+<div id="jugendherberge" class="section" style="display:none;">
+
+  <h2 style="padding: 10px;">🏨 Jugendherberge Zürich</h2>
+
+  <!-- 🗺️ Karte OBEN -->
+  <div id="mapJugendherberge"></div>
+
+  <!-- Infos + Bild -->
+  <div class="jug-container">
+
+    <!-- Infos links -->
+    <div class="info-box">
+
+      <p><strong>📍 Adresse:</strong><br>
+      Mutschellenstrasse 114<br>
+      8038 Zürich</p>
+
+      <p><strong>📞 Kontakt:</strong><br>
+      +41 43 399 78 00<br>
+      <a href="mailto:zuerich@youthhostel.ch" style="color: #0754a7; text-decoration: none;">zuerich@youthhostel.ch</a></p>
+
+      <p><strong>⭐ Besonderheiten:</strong><br>
+      • 24h Rezeption<br>
+      • Restaurant & Bar<br>
+      • Kostenloses WLAN<br>
+      • Moderne Zimmer<br>
+      • Seminarräume</p>
+
+      <p><strong>📍 Lage:</strong><br>
+      In Zürich Wollishofen, nahe Zürichsee und Stadtzentrum.</p>
+
+    </div>
+
+    <!-- Bild rechts -->
+    <img src="https://www.zuerich.com/sites/default/files/nethotel-images/490000369_16_596c6be3-b045-462f-8b7a-8ef4fb2b0aa8.jpg" class="jug-img" alt="Jugendherberge Zürich">
+
+  </div>
+
+</div>
+
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet-control-geocoder/dist/Control.Geocoder.js"></script>
+<script src="script_test.js"></script>
+
+</body>
+</html>
